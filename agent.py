@@ -18,6 +18,11 @@ def call(path, post=False, **params):
     except urllib.error.HTTPError as e:
         sys.exit(f"Instagram-Fehler {e.code}: {e.read().decode()}")
 
+def bild_url(cfg, p):
+    if p.get("karte"):
+        return f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/main/{p['karte']}"
+    return WIX.format(id=cfg["fotos"][p["foto"]])
+
 def check_image(url):
     with urllib.request.urlopen(url, timeout=60) as r:
         if r.headers.get_content_type() != "image/jpeg":
@@ -50,7 +55,7 @@ def main():
     ig = account_id()
     if TEST:
         for p in cfg["posts"]:
-            check_image(WIX.format(id=cfg["fotos"][p["foto"]]))
+            check_image(bild_url(cfg, p))
         print("Alle Fotos sind erreichbar.", call(f"/{ig}", fields="username"))
         return
     media = call(f"/{ig}/media", fields="caption,timestamp", limit=100).get("data", [])
@@ -60,7 +65,7 @@ def main():
         history.setdefault(m.get("caption", "").strip(), day)
     post = choose(cfg["posts"], history, dt.datetime.now(TZ).date())
     if post:
-        url = WIX.format(id=cfg["fotos"][post["foto"]])
+        url = bild_url(cfg, post)
         check_image(url)
         box = call(f"/{ig}/media", post=True, image_url=url, caption=post["text"])["id"]
         for _ in range(30):
