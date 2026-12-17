@@ -1,4 +1,12 @@
+
 name: Instagram-Agent
 
 on:
   workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test erfolgreich
+        run: echo "Instagram-Agent Workflow funktioniert!"
