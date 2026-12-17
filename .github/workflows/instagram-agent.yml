@@ -1,0 +1,4 @@
+name: Instagram-Agent
+
+on:
+  workflow_dispatch:
