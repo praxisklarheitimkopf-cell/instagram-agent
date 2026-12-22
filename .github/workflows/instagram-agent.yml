@@ -1,12 +1,19 @@
-
 name: Instagram-Agent
-
 on:
+  schedule:
+    - cron: "23 16 * * *"
+    - cron: "23 17 * * *"
   workflow_dispatch:
-
+    inputs:
+      test:
+        description: "Nur testen, nichts posten"
+        type: boolean
+        default: true
 jobs:
-  test:
+  post:
     runs-on: ubuntu-latest
     steps:
-      - name: Test erfolgreich
-        run: echo "Instagram-Agent Workflow funktioniert!"
+      - uses: actions/checkout@v4
+      - run: python agent.py ${{ inputs.test && '--test' || '' }}
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
